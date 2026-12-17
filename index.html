@@ -192,7 +192,7 @@ const exams=[['SSC','SSC GD','SSC'],['SSC','SSC CGL','SSC'],['SSC','SSC CHSL','S
 $('exams').innerHTML=exams.map(([t,n,c])=>`<div class="ex"><i>${t}</i><div><b>${n}</b><small>${c}</small></div></div>`).join('');
 $('tg').insertAdjacentHTML('beforeend',exams.map(e=>`<option>${e[1]}</option>`).join('')+'<option>Other</option>');
 
-const steps=[['Pre-register for free','Your name, mobile and an optional faculty code.'],['Get your reward confirmation','Extra ₹100 OFF for eligible pre-registered users.'],['Make the most of sale week','Shop from 24 Dec, 6 PM to 31 Dec, 11:59 PM IST. Final terms apply.']];
+const steps=[['Pre-register for free','Your name, mobile and the faculty who referred you.'],['Get your reward confirmation','Extra ₹100 OFF for eligible pre-registered users.'],['Make the most of sale week','Shop from 24 Dec, 6 PM to 31 Dec, 11:59 PM IST. Final terms apply.']];
 $('steps').innerHTML=steps.map(([a,b],i)=>`<li><span>${i+1}</span><div><b>${a}</b><p>${b}</p></div></li>`).join('');
 
 const faq=[['When does the sale start?','The sale runs from 24 Dec 2026, 6:00 PM IST to 31 Dec 2026, 11:59 PM IST.'],['How does the extra ₹100 OFF work?','Pre-register here and pick the faculty who referred you. You will get their coupon code right away. Enter it at checkout during sale week for your extra ₹100 OFF on eligible plans.'],['Is my faculty coupon the reward code?','Yes. Enter your faculty coupon at checkout during sale week to get your extra OFF.'],['Which exams are included?','The pass covers 375+ national and state exams, including SSC, Railways, Banking, Teaching and state exams.']];
