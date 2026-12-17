@@ -171,6 +171,11 @@ footer b{color:var(--ink);font-size:22px}
 .mod select{margin-top:6px}
 .tgb{background:linear-gradient(180deg,#ffd27a,#f0a92e);color:#2a0838}
 .tgb:disabled{opacity:.7;cursor:default}
+.rc{margin-top:16px;border:1.5px solid var(--gold);border-radius:16px;padding:26px 18px;background:radial-gradient(circle at 50% 0,#6a1a7a,#3a0d4a 55%,#22082c);box-shadow:0 0 30px #ffb00033;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.rc small{display:block;color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.12em;margin-bottom:10px}
+.rc .n{font-size:24px;font-weight:700;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.rc .t{font-size:28px;font-weight:700;line-height:1.2;color:var(--gold);margin:10px 0;overflow-wrap:anywhere}
+.rc .s{font-size:17px;font-weight:600;color:#fff}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
   <canvas id="cf" aria-hidden="true"></canvas>
@@ -186,6 +191,7 @@ footer b{color:var(--ink);font-size:22px}
     <select class="in" id="tg"><option value="">Choose your target exam</option><option>ସରକାରୀ ଚାକିରି</option></select>
     <button class="go tgb" id="tgB" type="button">Submit my target exam</button>
     <p id="tgMsg" style="font-size:13px;color:var(--mute);min-height:20px;margin-top:6px"></p>
+    <div class="rc" id="rc" hidden><small>MY 2027 RESOLUTION</small><div class="n" id="rcN"></div><div class="t" id="rcT"></div><div class="s">See you in 2027 ❤️</div></div>
   </div>
 </div>
 
@@ -221,7 +227,8 @@ $('mb').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g
 const SB=supabase.createClient('https://lmkpyetxwvxdwjmckvok.supabase.co','sb_publishable_8QTZley08iEfQI8hFOs-Cw_s3StGR5J',{auth:{persistSession:false}});
 let regId=null;
 
-const openModal=(name,cp,code,existing)=>{$('who').textContent=name.split(' ')[0];$('code').textContent=code;$('copy').hidden=false;$('copy').textContent='Copy coupon code';$('cl').textContent=(existing?'This number is already registered. ':'')+'Your coupon code from '+cp;$('tgMsg').textContent='';$('tg').value='';$('tgB').disabled=false;$('tgB').textContent='Submit my target exam';$('ov').classList.add('on');confetti(180);$('copy').focus()};
+let fullName='';
+const openModal=(name,cp,code,existing)=>{fullName=name;$('rc').hidden=true;$('who').textContent=name.split(' ')[0];$('code').textContent=code;$('copy').hidden=false;$('copy').textContent='Copy coupon code';$('cl').textContent=(existing?'This number is already registered. ':'')+'Your coupon code from '+cp;$('tgMsg').textContent='';$('tg').value='';$('tgB').disabled=false;$('tgB').textContent='Submit my target exam';$('ov').classList.add('on');confetti(180);$('copy').focus()};
 const close=()=>$('ov').classList.remove('on');
 $('x').onclick=close;$('ov').onclick=e=>{if(e.target.id==='ov')close()};
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -248,13 +255,14 @@ $('f').addEventListener('submit',async e=>{
 $('tgB').onclick=async()=>{
   const v=$('tg').value;
   if(!v){$('tgMsg').textContent='Please choose your target exam first.';$('tg').focus();return}
-  if(!regId){$('tgMsg').textContent='Saved. All the best for '+v+'!';return}
+  const showCard=()=>{$('tgMsg').textContent='';$('rcN').textContent='All the best '+fullName+'!';$('rcT').textContent=v+'!';$('rc').hidden=false;$('rc').scrollIntoView({behavior:'smooth',block:'nearest'});confetti(120)};
+  if(!regId){$('tgB').textContent='Saved';$('tgB').disabled=true;showCard();return}
   $('tgB').disabled=true;$('tgB').textContent='Saving…';
   const {error}=await SB.rpc('presale_set_target',{p_id:regId,p_target:v});
   if(error){$('tgB').disabled=false;$('tgB').textContent='Submit my target exam';$('tgMsg').textContent='Could not save. Please try again.';return}
-  $('tgB').textContent='Saved';$('tgMsg').textContent='All the best for '+v+'! See you in sale week.';confetti(120);
+  $('tgB').textContent='Saved';showCard();
 };
-$('tg').onchange=()=>{$('tgB').disabled=false;$('tgB').textContent='Submit my target exam';$('tgMsg').textContent=''};
+$('tg').onchange=()=>{$('tgB').disabled=false;$('tgB').textContent='Submit my target exam';$('tgMsg').textContent='';$('rc').hidden=true};
 
 const cv=$('cf'),cx=cv.getContext('2d');let parts=[],raf=0;
 const COL=['#ffd27a','#ff3d7f','#22cf68','#4fc3ff','#ffffff','#c084fc'];
