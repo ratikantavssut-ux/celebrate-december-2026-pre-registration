@@ -81,7 +81,15 @@ const FAC=['SHAKTI SIR','SUBHASHIS SIR','SAI MAAM','SUSMITA MAAM','BAISALI MAAM'
 $('ff').insertAdjacentHTML('beforeend',FAC.map(n=>`<option>${n}</option>`).join(''));
 let rows=[];
 const ist=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const waLink=r=>'https://wa.me/91'+r.mobile+'?text='+encodeURIComponent(`Hi ${r.name}, thank you for pre-registering for the New Year Super Sale 2027! Your coupon code is ${r.coupon_code}. Use it at checkout from 24 Dec, 6 PM to 31 Dec, 11:59 PM IST to get your extra ₹100 OFF.`);
+const waLink=r=>'https://wa.me/91'+r.mobile+'?text='+encodeURIComponent(`ନମସ୍କାର ${r.name}! ନୂଆବର୍ଷ SUPER SALE - 2027 ପାଇଁ Pre - Registration କରିଥିବାରୁ ଧନ୍ୟବାଦ !
+ଆପଣଙ୍କ ${r.target_exam||'ସରକାରୀ ଚାକିରୀ'} ର ସ୍ବପ୍ନ , ଏଇ ନୂତନ ବର୍ଷ 2027 ରେ ପୂରଣ ହଉ , ଏତିକି ଭଗବାନ ଜଗନ୍ନାଥଙ୍କ ⭕❗⭕ ପାଖରେ କାମନା !
+
+🎁 କୁପନ୍ କୋଡ୍: ${r.coupon_code}
+ଏହି କୁପନ୍ କୋଡ୍ ବ୍ୟବହାର କରି ପାଆନ୍ତୁ ଅତିରିକ୍ତ ରିହାତି!
+
+📅 ଅଫର୍ ଅବଧି: ୨୪ ଡିସେମ୍ବର, ସନ୍ଧ୍ୟା ୬ଟାରୁ ୩୧ ଡିସେମ୍ବର, ରାତି ୧୧:୫୯ ପର୍ଯ୍ୟନ୍ତ।
+
+✨ ଏହି ସୁଯୋଗ ହାତଛଡ଼ା କରନ୍ତୁ ନାହିଁ! ✨`);
 const view=()=>{const q=$('q').value.trim().toLowerCase(),f=$('ff').value;return rows.filter(r=>(!f||r.faculty===f)&&(!q||r.name.toLowerCase().includes(q)||r.mobile.includes(q)))};
 const draw=()=>{
   const v=view();
