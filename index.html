@@ -38,6 +38,16 @@ button,input,select{font:inherit}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 .poster{display:grid;gap:16px}
 .poster img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block;background:#3a0a52}
+.pdots{display:none}
+@media(max-width:860px){
+.pwrap{position:relative}
+.poster{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.poster::-webkit-scrollbar{display:none}
+.poster img{flex:0 0 100%;min-width:0;scroll-snap-align:start;border-radius:0}
+.pdots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.pdots button{width:10px;height:10px;border-radius:6px;border:0;padding:0;background:#ffffff55;cursor:pointer}
+.pdots button.on{background:var(--gold);width:24px}
+}
 @media(max-width:860px){.poster{position:static}}
 
 .reg{border:1.5px solid var(--gold);border-radius:20px;background:linear-gradient(180deg,#3a1450,#240a31);padding:28px}
@@ -65,10 +75,10 @@ label i{font-style:normal;font-weight:400;color:var(--mute)}
 #status{margin-top:10px;font-size:14px}
 </style>
 <div class="wrap hero">
-  <div class="poster">
+  <div class="pwrap"><div class="poster" id="pst" aria-label="Campaign banners">
     <img src="banner.jpg" alt="New Year 2027. Something big is coming soon. 24 Dec. Stay tuned.">
-    <img src="slide2.jpg" alt="Celebrate Year End 2026 with our faculty" loading="lazy">
-  </div>
+    <img src="slide2.jpg" alt="Celebrate Year End 2026 with our faculty">
+  </div><div class="pdots" id="pdots"></div></div>
 
   <aside class="reg">
     <span class="pill">PRE-REGISTRATION EXCLUSIVE</span>
@@ -226,6 +236,18 @@ $('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p>
 const CODES={'SHAKTI SIR':'EZSPN','SUBHASHIS SIR':'EZSS','SAI MAAM':'EZSAI','SUSMITA MAAM':'EZSUS','BAISALI MAAM':'EZBG','KANHU SIR':'EZKCB','RAJA SIR':'EZRAJA','PABITRA SIR':'EZPKM','RAKHAL SIR':'EZRKS','SUBHASMITA MAAM':'EZSN','MAHIMA MAAM':'EZMBC','MRUTYUNJAYA SIR':'EZMR','IKSHYA MAAM':'EZIP','KRISHNA MAAM':'EZKS','RUPALI MAAM':'EZRN'};
 $('cp').insertAdjacentHTML('beforeend',Object.keys(CODES).map(n=>`<option>${n}</option>`).join(''));
 
+
+const pst=$('pst'),pimgs=[...pst.children],mq=matchMedia('(max-width:860px)');let pi=0,pt;
+$('pdots').innerHTML=pimgs.map((_,i)=>`<button type="button" aria-label="Banner ${i+1}"></button>`).join('');
+const pd=[...$('pdots').children];
+const pmark=()=>pd.forEach((d,i)=>d.classList.toggle('on',i===pi));
+const pgo=i=>{pi=(i+pimgs.length)%pimgs.length;pst.scrollTo({left:pi*pst.clientWidth,behavior:'smooth'});pmark()};
+const pstart=()=>{clearInterval(pt);if(mq.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pt=setInterval(()=>pgo(pi+1),3500)};
+pd.forEach((d,i)=>d.onclick=()=>{pgo(i);pstart()});
+pst.addEventListener('scroll',()=>{const i=Math.round(pst.scrollLeft/(pst.clientWidth||1));if(i!==pi){pi=i;pmark()}},{passive:true});
+pst.addEventListener('touchstart',()=>clearInterval(pt),{passive:true});pst.addEventListener('touchend',pstart,{passive:true});
+mq.addEventListener('change',()=>{pi=0;pst.scrollLeft=0;pmark();pstart()});
+pmark();pstart();
 const pad=n=>String(n).padStart(2,'0');
 const tick=()=>{let s=Math.max(0,Math.floor((START-Date.now())/1000));$('cdD').textContent=pad(Math.floor(s/86400));$('cdH').textContent=pad(Math.floor(s%86400/3600));$('cdM').textContent=pad(Math.floor(s%3600/60));$('cdS').textContent=pad(s%60)};
 tick();setInterval(tick,1000);
