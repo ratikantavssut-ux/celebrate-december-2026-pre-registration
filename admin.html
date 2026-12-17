@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff login | Pre-registrations</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0a26;--card:#2f1240;--line:#5a2c6e;--ink:#fbf4ff;--mute:#cdb6da;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 56px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{width:100%;height:50px;border:1px solid var(--line);background:#1a0722;color:var(--ink);border-radius:10px;padding:0 14px;font-size:16px}
+.btn{height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold);font-weight:600;cursor:pointer}
+.btn.solid{background:var(--gold);color:#2a0838}
+.btn:disabled{opacity:.6;cursor:wait}
+.login{max-width:420px;margin:8vh auto;border:1.5px solid var(--gold);border-radius:20px;background:linear-gradient(180deg,#3a1450,#240a31);padding:28px}
+.login label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+.login .btn{width:100%;margin-top:20px;height:52px}
+.err{color:#ff9a9a;font-size:14px;min-height:20px;margin-top:10px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.top small{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stats b{display:block;font-size:30px;color:var(--gold);line-height:1.1;overflow-wrap:anywhere}
+.stats span{font-size:13px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools .in{height:46px;flex:1 1 220px;width:auto}
+#msg{font-size:14px;color:var(--mute);min-height:20px;margin:0 0 10px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{color:var(--gold);background:var(--card)}
+.wa{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;background:#25d366;color:#06331a;font-weight:700;text-decoration:none;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="login" id="lf" novalidate>
+    <h1 style="font-size:32px">Staff login</h1>
+    <p style="color:var(--mute);margin:8px 0 0">View and export student pre-registrations.</p>
+    <label for="em">User ID (email)</label>
+    <input class="in" id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input class="in" id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn solid" id="lb" type="submit">Log in</button>
+    <p class="err" id="le" role="alert"></p>
+    <p style="font-size:13px;color:var(--mute);margin:0"><a href="index.html" style="color:var(--mute)">← Registration page</a></p>
+  </form>
+
+  <div id="dash" hidden>
+    <div class="top"><div><h1 style="font-size:32px">Student registrations</h1><small id="who"></small></div><button class="btn" id="out" type="button">Log out</button></div>
+    <div class="stats"><div><b id="sTot">0</b><span>Total registrations</span></div><div><b id="sDay">0</b><span>Registered today</span></div><div><b id="sTop">–</b><span>Top faculty</span></div></div>
+    <div class="tools">
+      <input class="in" id="q" type="search" placeholder="Search name or mobile" aria-label="Search">
+      <select class="in" id="ff" aria-label="Filter by faculty"><option value="">All faculty</option></select>
+      <button class="btn" id="rf" type="button">Refresh</button>
+    </div>
+    <div class="tools">
+      <button class="btn solid" id="xl" type="button">Download Excel</button>
+      <button class="btn" id="gs" type="button">Copy for Google Sheets</button>
+      <button class="btn" id="cs" type="button">Download CSV</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <div class="tbl"><table><thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Faculty</th><th>Coupon code</th><th>Target exam</th><th>Submitted (IST)</th><th>WhatsApp</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB=supabase.createClient('https://lmkpyetxwvxdwjmckvok.supabase.co','sb_publishable_8QTZley08iEfQI8hFOs-Cw_s3StGR5J');
+const FAC=['SHAKTI SIR','SUBHASHIS SIR','SAI MAAM','SUSMITA MAAM','BAISALI MAAM','KANHU SIR','RAJA SIR','PABITRA SIR','RAKHAL SIR','SUBHASMITA MAAM','MAHIMA MAAM','MRUTYUNJAYA SIR','IKSHYA MAAM','KRISHNA MAAM','RUPALI MAAM'];
+$('ff').insertAdjacentHTML('beforeend',FAC.map(n=>`<option>${n}</option>`).join(''));
+let rows=[];
+const ist=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const waLink=r=>'https://wa.me/91'+r.mobile+'?text='+encodeURIComponent(`Hi ${r.name}, thank you for pre-registering for the New Year Super Sale 2027! Your coupon code is ${r.coupon_code}. Use it at checkout from 24 Dec, 6 PM to 31 Dec, 11:59 PM IST to get your extra ₹100 OFF.`);
+const view=()=>{const q=$('q').value.trim().toLowerCase(),f=$('ff').value;return rows.filter(r=>(!f||r.faculty===f)&&(!q||r.name.toLowerCase().includes(q)||r.mobile.includes(q)))};
+const draw=()=>{
+  const v=view();
+  $('rows').innerHTML=v.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>+91 ${esc(r.mobile)}</td><td>${esc(r.faculty)}</td><td>${esc(r.coupon_code)}</td><td>${esc(r.target_exam)}</td><td>${esc(ist(r.created_at))}</td><td><a class="wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join('')||'<tr><td colspan="8">No registrations yet.</td></tr>';
+  $('sTot').textContent=rows.length;
+  const d=t=>new Date(t).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'}),today=d(Date.now());
+  $('sDay').textContent=rows.filter(r=>d(r.created_at)===today).length;
+  const c={};rows.forEach(r=>c[r.faculty]=(c[r.faculty]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  $('sTop').textContent=top?top[0]:'–';
+};
+const load=async()=>{
+  $('msg').textContent='Loading…';
+  const all=[];
+  for(let from=0;;from+=1000){
+    const {data,error}=await SB.from('presale_registrations').select('*').order('created_at',{ascending:false}).range(from,from+999);
+    if(error){$('msg').textContent='Could not load registrations.';return}
+    all.push(...data);if(data.length<1000)break;
+  }
+  rows=all;$('msg').textContent='';draw();
+};
+const show=async session=>{
+  if(!session){$('lf').hidden=false;$('dash').hidden=true;return}
+  const {data:isAdmin}=await SB.rpc('is_presale_admin');
+  if(!isAdmin){await SB.auth.signOut();$('lf').hidden=false;$('dash').hidden=true;$('le').textContent='This account does not have staff access.';return}
+  $('who').textContent='Logged in as '+session.user.email;
+  $('lf').hidden=true;$('dash').hidden=false;load();
+};
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('le').textContent='';
+  const email=$('em').value.trim(),password=$('pw').value;
+  if(!email||!password){$('le').textContent='Enter your user ID and password.';return}
+  $('lb').disabled=true;
+  const {data,error}=await SB.auth.signInWithPassword({email,password});
+  $('lb').disabled=false;$('pw').value='';
+  if(error){$('le').textContent='Wrong user ID or password.';return}
+  show(data.session);
+});
+$('out').onclick=async()=>{await SB.auth.signOut();rows=[];show(null)};
+$('rf').onclick=load;$('q').oninput=draw;$('ff').onchange=draw;
+SB.auth.getSession().then(({data})=>show(data.session));
+
+const HEAD=['Name','Mobile','Faculty','Coupon code','Target exam','Submitted (IST)','WhatsApp link'];
+const table=()=>view().map(r=>[r.name,'+91'+r.mobile,r.faculty,r.coupon_code,r.target_exam,ist(r.created_at),waLink(r)]);
+const stamp=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+$('xl').onclick=()=>{
+  const t=table(),ws=XLSX.utils.aoa_to_sheet([HEAD,...t.map(r=>[...r.slice(0,6),'Send WhatsApp'])]);
+  t.forEach((r,i)=>{ws[XLSX.utils.encode_cell({r:i+1,c:6})].l={Target:r[6]}});
+  ws['!cols']=[22,16,18,14,20,22,16].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registrations');
+  XLSX.writeFile(wb,'registrations-'+stamp()+'.xlsx');$('msg').textContent='Excel file downloaded.';
+};
+$('cs').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[HEAD,...table()].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='registrations-'+stamp()+'.csv';a.click();
+  $('msg').textContent='CSV downloaded.';
+};
+$('gs').onclick=async()=>{
+  const c=v=>String(v??'').replace(/[\t\n\r]/g,' ');
+  const t=[HEAD,...table().map(r=>[...r.slice(0,6).map(c),'=HYPERLINK("'+r[6].replace(/"/g,'""')+'","Send WhatsApp")'])].map(r=>r.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Open a new Google Sheet, click cell A1 and paste (Ctrl+V).'}catch(e){$('msg').textContent='Copy was blocked by the browser.'}
+};
+}
+</script>
+</body>
+</html>
