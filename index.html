@@ -103,10 +103,12 @@ label i{font-style:normal;font-weight:400;color:var(--mute)}
 .kick{color:var(--gold);font-size:13px;font-weight:600;margin-bottom:10px}
 .sec h2{font-size:clamp(30px,4vw,44px)}
 .sec .lead{color:var(--mute);margin:12px 0 24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.col{display:grid;gap:12px}
 .ex{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;min-height:64px}
 .ex i{font-style:normal;flex:none;width:42px;height:42px;border-radius:8px;background:#5a1f3a;color:var(--gold);font-size:11px;font-weight:700;display:grid;place-items:center}
 .ex b{display:block;font-size:15px;line-height:1.2}
+@media(max-width:560px){.grid,.col{gap:8px}.ex{padding:10px;gap:8px}.ex i{width:36px;height:36px;font-size:9px}.ex b{font-size:13px}}
 .ex small{color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin-top:14px}
 </style>
@@ -205,9 +207,11 @@ const START=Date.UTC(2026,11,24,12,30);
 const feats=[['375+ exams. One Pass.','Prepare for national & state exams'],['Live classes','Learn with exam-focused batches'],['Mocks & practice','Build your exam-day confidence'],['Study notes','Keep your revision on track']];
 $('feat').innerHTML=feats.map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('');
 
-const exams=[['SSC','SSC GD','SSC'],['SSC','SSC CGL','SSC'],['SSC','SSC CHSL','SSC'],['SSC','SSC MTS','SSC'],['RRB','RRB Group D','Railways'],['RRB','RRB NTPC Graduate','Railways'],['RRB','RRB NTPC Undergraduate','Railways'],['BANK','SBI PO','Banking'],['BANK','IBPS PO','Banking'],['BANK','IBPS Clerk','Banking'],['TEACH','CTET','Teaching'],['TEACH','UPTET','Teaching'],['TEACH','Bihar STET','Teaching'],['TEACH','UP TGT','Teaching'],['UP','UP Police SI','Uttar Pradesh'],['UP','UP Police Constable','Uttar Pradesh'],['OD','OSSC CGL','Odisha'],['PB','Punjab Police Constable','Punjab'],['MH','Maharashtra Talathi','Maharashtra'],['WB','WBPSC Clerkship','West Bengal'],['HR','Haryana CET','Haryana']];
-$('exams').innerHTML=exams.map(([t,n,c])=>`<div class="ex"><i>${t}</i><div><b>${n}</b><small>${c}</small></div></div>`).join('');
-$('tg').insertAdjacentHTML('beforeend',exams.map(e=>`<option>${e[1]}</option>`).join('')+'<option>Other</option>');
+const exL=["OPSC ASO", "OSSC CGL (Combined Graduate Level)", "OSSC CHSL (Combined Higher Secondary Level)", "Excise Sub-Inspector", "OSSSC CRE (Combined Recruitment Examination)", "OSSSC PEO & JA", "OSSSC Forest Guard / Forester / Livestock Inspector (LSI)", "OSSSC Excise Constable", "Odisha Police SI", "Odisha Police Constable / Sepoy", "OISF Constable"],exR=["OTET", "OSSTET", "SSBTGT", "RHT", "LTR", "OAVS", "B.ED", "C.T (D.El.Ed)"];
+const tag=n=>/^OPSC/.test(n)?'OPSC':/^OSSSC/.test(n)?'OSSSC':/^OSSC/.test(n)?'OSSC':/Police/.test(n)?'POLICE':/^OISF/.test(n)?'OISF':/^Excise/.test(n)?'EXCISE':'TEACH';
+const card=n=>`<div class="ex"><i>${tag(n)}</i><div><b>${esc(n)}</b></div></div>`;
+$('exams').innerHTML=`<div class="col">${exL.map(card).join('')}</div><div class="col">${exR.map(card).join('')}</div>`;
+$('tg').insertAdjacentHTML('beforeend',[...exL,...exR].map(n=>`<option>${esc(n)}</option>`).join('')+'<option>Other</option>');
 
 const steps=[['Pre-register for free','Your name, mobile and the faculty who referred you.'],['Get your reward confirmation','Extra ₹100 OFF for eligible pre-registered users.'],['Make the most of sale week','Shop from 24 Dec, 6 PM to 31 Dec, 11:59 PM IST. Final terms apply.']];
 $('steps').innerHTML=steps.map(([a,b],i)=>`<li><span>${i+1}</span><div><b>${a}</b><p>${b}</p></div></li>`).join('');
